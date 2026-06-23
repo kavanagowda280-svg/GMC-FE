@@ -1,0 +1,182 @@
+@use 'variables' as *;
+
+.page-layout {
+    display: flex;
+    gap: 20px;
+    height: 100%;
+}
+
+.content-area {
+    flex: 1;
+    background: $white;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: $shadow-sm;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+
+    .header-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: $spacing-md;
+
+        h1 {
+            margin: 0;
+            color: $text-color;
+            font-size: 1.5rem;
+        }
+    }
+
+    .table-container {
+        background: $white;
+        border-radius: 8px;
+        box-shadow: $shadow-sm;
+        overflow-x: auto;
+        overflow-y: auto;
+        flex: 1;
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+
+            th, td {
+                padding: 12px 8px;
+                text-align: left;
+                border-bottom: 1px solid $bg-color;
+                font-size: 0.85rem;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            th {
+                background: color-mix(in srgb, $primary-color 5%, transparent);
+                color: $primary-color;
+                font-weight: 600;
+                position: sticky;
+                top: 0;
+                z-index: 10;
+            }
+
+            .col-sl { width: 60px; text-align: center; }
+            .col-action { 
+                width: 140px; 
+                text-align: center;
+                input[type="checkbox"] {
+                    cursor: pointer;
+                    width: 16px;
+                    height: 16px;
+                    vertical-align: middle;
+                }
+            }
+
+            .practitioner-link {
+                color: $primary-color;
+                text-decoration: underline;
+                cursor: pointer;
+                &:hover { filter: brightness(0.9); }
+            }
+
+            .status-badge, .payment-badge {
+                padding: 4px 10px;
+                border-radius: 20px;
+                font-size: 0.7rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                display: inline-block;
+                min-width: 80px;
+                text-align: center;
+
+                &.pending { 
+                    background: #ffea00; // Strong Yellow
+                    color: #000; 
+                }
+                &.approved, &.success, &.paid { 
+                    background: #22c55e; // Strong Green
+                    color: #fff; 
+                }
+                &.rejected, &.failed { 
+                    background: #ef4444; // Strong Red
+                    color: #fff; 
+                }
+            }
+
+            .btn-complete {
+                background: $primary-color;
+                color: $white;
+                border: none;
+                padding: 6px 12px;
+                border-radius: 4px;
+                font-size: 0.75rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+
+                &:hover:not(:disabled) {
+                    filter: brightness(1.1);
+                    transform: translateY(-1px);
+                }
+
+                &:disabled {
+                    opacity: 0.6;
+                    cursor: not-allowed;
+                }
+                
+                i { font-size: 0.9rem; }
+            }
+
+            .no-records {
+                text-align: center;
+                padding: 40px;
+                color: $text-secondary;
+            }
+        }
+
+        .loading-state {
+            padding: 40px;
+            text-align: center;
+            color: $text-secondary;
+        }
+    }
+}
+
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    
+    .pagination-controls {
+        display: flex;
+        gap: 8px;
+        
+        button {
+            padding: 6px 12px;
+            border: 1px solid $border-color;
+            background: $white;
+            border-radius: 4px;
+            cursor: pointer;
+
+            &:hover:not(:disabled) {
+                background: $bg-color;
+                border-color: $primary-color;
+            }
+
+            &.active {
+                background: $primary-color;
+                color: $white;
+                border-color: $primary-color;
+            }
+
+            &:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+        }
+    }
+}

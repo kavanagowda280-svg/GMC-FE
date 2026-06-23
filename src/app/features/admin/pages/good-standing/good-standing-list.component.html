@@ -1,0 +1,88 @@
+<div class="page-layout">
+    <app-practitioner-sidebar activeSection="GoodStanding"></app-practitioner-sidebar>
+    <main class="content-area">
+        <div class="header-section">
+            <h1>Good Standing List</h1>
+        </div>
+
+        <div class="table-container">
+            <div *ngIf="isLoading" class="loading-state">
+                Loading applications...
+            </div>
+
+            <table *ngIf="!isLoading">
+                <thead>
+                    <tr>
+                        <th class="col-sl">Sl/No</th>
+                        <th>Applied Date</th>
+                        <th>Registration Date</th>
+                        <th>Registration No</th>
+                        <th>Name</th>
+                        <th>Document Status</th>
+                        <th>Payment Status</th>
+                        <th class="col-action">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let app of getPaginatedApplications(); let i = index">
+                        <td class="col-sl">{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+                        <td>{{ (app.AppliedDate || app.appliedDate) | date:'dd-MMM-yyyy' }}</td>
+                        <td>{{ app.registrationDate ? (app.registrationDate | date:'dd-MMM-yyyy') : 'N/A' }}</td>
+                        <td>{{ app.registrationNo || 'N/A' }}</td>
+                        <td>
+                            <a *ngIf="app.id || app.practitionerID || app.pid; else nameOnly" 
+                               [routerLink]="['/admin/practitioner', app.id || app.practitionerID || app.pid]"
+                               class="practitioner-link">
+                                {{ app.name }}
+                            </a>
+                            <ng-template #nameOnly>{{ app.name }}</ng-template>
+                        </td>
+                        <td>
+                            <span class="status-badge" [ngClass]="app.DocumentStatus?.toLowerCase()"
+                                [routerLink]="['/admin/practitioner', app.practitionerId || app.id || app.pid]"
+                                [queryParams]="{ tab: 'Documents', appId: app.applicationId || app.ApplicationId || app.id }"
+                                style="cursor: pointer;">
+                                {{ app.DocumentStatus || 'Pending' }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="payment-badge" [class.paid]="app.PaymentStatus === 'Approved' || app.PaymentStatus === 'A'"
+                                [routerLink]="['/admin/practitioner', app.practitionerId || app.id || app.pid]"
+                                [queryParams]="{ tab: 'Payments', appId: app.applicationId || app.ApplicationId || app.id }"
+                                style="cursor: pointer;">
+                                {{ app.PaymentStatus || 'Pending' }}
+                            </span>
+                        </td>
+                        <td class="col-action">
+                            <span *ngIf="app.IsApproved" class="status-badge approved">Approved</span>
+                            <ng-container *ngIf="!app.IsApproved">
+                                <button *ngIf="app.DocumentStatus === 'Approved' && app.PaymentStatus === 'Approved'" 
+                                    class="btn-complete" (click)="completeIndividualGOS(app)"
+                                    [disabled]="isProcessing">
+                                    <i class="fas fa-check-circle"></i> Approve
+                                </button>
+                                <button *ngIf="app.DocumentStatus !== 'Approved' || app.PaymentStatus !== 'Approved'" 
+                                    class="status-badge pending clickable" (click)="completeIndividualGOS(app)"
+                                    [disabled]="isProcessing">
+                                    Pending
+                                </button>
+                            </ng-container>
+                        </td>
+                    </tr>
+                    <tr *ngIf="applications.length === 0">
+                        <td colspan="8" class="no-records">No applications found.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Pagination Controls -->
+            <div class="pagination-container" *ngIf="totalRecords > pageSize">
+                <div class="pagination-controls">
+                    <button [disabled]="currentPage === 1" (click)="onPageChange(currentPage - 1)">Previous</button>
+                    <button *ngFor="let p of getPages()" [class.active]="p === currentPage" (click)="onPageChange(p)">{{ p }}</button>
+                    <button [disabled]="currentPage === totalPages" (click)="onPageChange(currentPage + 1)">Next</button>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
